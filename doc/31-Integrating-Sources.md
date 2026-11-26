@@ -405,6 +405,7 @@ $source->setType('icinga2') // no password or username can be set
 | `Source::getByCertificateSubject(string $certificateSubject): self` | Load the source with the given certificate subject. If there is none, prepare a new one  |
 | `getName(): ?string`                                                | The name of the source, `null` if the source does not exist yet and no name was set      |
 | `setName(string $name): self`                                       | Set the name, shown to users                                                             |
+| `getType(): ?string`                                                | The current source type, or `null` if no type has been set                               |
 | `setType(string $type): self`                                       | Set the type. Rules are bound to it, and it selects the hook, see below                  |
 | `setPassword(string $password): self`                               | Set the password for the listener, the daemon verifies it with HTTP Basic Authentication |
 | `save(): void`                                                      | Create or update the source and lock it                                                  |
