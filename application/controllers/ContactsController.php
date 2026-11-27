@@ -136,7 +136,7 @@ class ContactsController extends CompatController
             ->on(Form::ON_SUBMIT, function (ContactForm $form) {
                 $contact = $form->getContact();
                 Database::get()->transaction(fn(Connection $db) => (new ContactRepository($db))->create($contact));
-                Notification::success($this->translate('Contact "%s" created'));
+                Notification::success(sprintf($this->translate('Contact "%s" created'), $contact->fullName));
                 $this->switchToSingleColumnLayout();
             })->on(Form::ON_ERROR, function ($_, ContactForm $form) {
                 // TODO: I feel this should be part of CompatForm or CompatController (e.g. $this->sendForm())
