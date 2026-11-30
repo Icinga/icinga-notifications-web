@@ -41,8 +41,6 @@ class ContactGroupController extends CompatController
             $this->httpNotFound(t('Contact group not found'));
         }
 
-        $this->controls->addAttributes(Attributes::create(['class' => 'contactgroup-detail']));
-
         $this->addControl(new ObjectHeader($group));
         $this->addControl($this->createPaginationControl($group->contact));
         $this->addControl($this->createLimitControl());

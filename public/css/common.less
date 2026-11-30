@@ -2,17 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 .controls {
-  &.contactgroup-detail,
-  &.incident-detail,
-  &.notification-history-detail {
-    .box-shadow(0, 0, 0, 1px, @gray-lighter);
-    flex-shrink: 0;
-    z-index: 1; // The content may clip, this ensures the separator is always visible
-    min-height: 5.8em;
-  }
+  .box-shadow(0, 0, 0, 1px, @gray-lighter);
+  flex-shrink: 0;
+  z-index: 1; // The content may clip, this ensures the separator is always visible
 
-  &:has(.event-rule-controls) {
-    .box-shadow(0, 0, 0, 1px, @gray-lighter);
+  > :not(:only-child) {
+    margin-bottom: 0.5em;
   }
 }
 
