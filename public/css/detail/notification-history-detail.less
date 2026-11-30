@@ -25,6 +25,10 @@
   }
 
   // style
+  .transmission-error i {
+    color: @state-critical;
+  }
+
   .message {
     background-color: @gray-lighter;
     .rounded-corners();
@@ -36,6 +40,10 @@
 
   .transmission {
     .notification-icon-ball-state();
+  }
+
+  .callout .transmission-error.collapsed::after {
+    display: none;
   }
 
   .recipient,

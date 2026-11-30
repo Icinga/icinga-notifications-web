@@ -11,17 +11,22 @@ use Icinga\Application\Config;
 use Icinga\Module\Notifications\Common\Auth;
 use Icinga\Module\Notifications\Common\Icons;
 use Icinga\Module\Notifications\Common\Links;
+use Icinga\Module\Notifications\Common\NotificationTransmissionState;
 use Icinga\Module\Notifications\Common\Severity;
 use Icinga\Module\Notifications\Model\NotificationHistory;
 use Icinga\Module\Notifications\View\IncidentRenderer;
 use Icinga\Module\Notifications\Widget\ItemList\ObjectList;
+use Icinga\Web\Helper\HtmlPurifier;
 use ipl\Html\Attributes;
 use ipl\Html\BaseHtmlElement;
 use ipl\Html\FormattedString;
 use ipl\Html\HtmlElement;
+use ipl\Html\HtmlString;
 use ipl\Html\Text;
 use ipl\Html\ValidHtml;
 use ipl\I18n\Translation;
+use ipl\Web\Common\CalloutType;
+use ipl\Web\Widget\Callout;
 use ipl\Web\Widget\CopyToClipboard;
 use ipl\Web\Widget\HorizontalKeyValue;
 use ipl\Web\Widget\Icon;
@@ -41,6 +46,12 @@ class NotificationDetail extends BaseHtmlElement
     ];
 
     protected $tag = 'div';
+
+    /** @var ?array The reason for a failed transmission */
+    protected ?array $failureReason = null;
+
+    /** @var array The decoded delivery details of the notification, without the failure reason */
+    protected array $deliveryDetails = [];
 
     public function __construct(NotificationHistory $notificationHistory)
     {
@@ -165,28 +176,75 @@ class NotificationDetail extends BaseHtmlElement
 
     protected function createDelivery(): array
     {
-        $delivery = $this->notificationHistory->delivery_result;
-        if ($delivery === null) {
+        if (empty($this->deliveryDetails)) {
             return [];
         }
 
-        $deliveryData = json_decode($delivery, true);
         $deliveryDetail = array_map(function ($deliveryItem) {
             $value = match ($deliveryItem['type']) {
                 'boolean' => $deliveryItem['value'] ? $this->translate('Yes') : $this->translate('No'),
                 'severity' => $this->createSeverity($deliveryItem),
                 'url' => $this->createLink($deliveryItem),
                 'datetime' => $this->createDateTime($deliveryItem),
+                'error' => $this->createError($deliveryItem['value']),
                 default => $deliveryItem['value']
             };
 
             return new HorizontalKeyValue($deliveryItem['label'], $value);
-        }, $deliveryData);
+        }, $this->deliveryDetails);
 
         return [
-            new HtmlElement('h2', content: Text::create($this->translate('Delivery Result'))),
+            new HtmlElement('h2', content: Text::create($this->translate('Delivery Details'))),
             new HtmlElement('div', Attributes::create(['class' => 'delivery']), ...$deliveryDetail)
         ];
+    }
+
+    protected function loadDeliveryDetails(): void
+    {
+        $delivery = $this->notificationHistory->delivery_result;
+        $details = $delivery !== null ? json_decode($delivery, true) : [];
+
+        if (
+            $this->notificationHistory->state === NotificationTransmissionState::FAILED
+            && ($details[0]['type'] ?? null) === 'error'
+        ) {
+            $this->failureReason = array_shift($details);
+        }
+
+        $this->deliveryDetails = $details;
+    }
+
+    protected function createTransmissionError(): ?ValidHtml
+    {
+        if ($this->failureReason === null) {
+            return null;
+        }
+
+        return new Callout(
+            CalloutType::Error,
+            $this->createTransmissionErrorContent($this->failureReason['value']),
+            $this->translate('Transmission Error')
+        );
+    }
+
+    protected function createTransmissionErrorContent(string $error): ValidHtml
+    {
+        $isHtml = (bool) preg_match('~<\w+(?>\s\w+=[^>]*)?>~', $error);
+
+        $content = new HtmlElement(
+            'div',
+            Attributes::create([
+                'class' => ['transmission-error', 'collapsible'],
+                'data-visible-height' => 100
+            ]),
+            $isHtml ? HtmlString::create(HtmlPurifier::process($error)) : Text::create($error)
+        );
+
+        if (! $isHtml) {
+            $content->getAttributes()->add('class', 'preformatted');
+        }
+
+        return $content;
     }
 
     protected function createSeverity(array $item): ValidHtml
@@ -226,6 +284,16 @@ class NotificationDetail extends BaseHtmlElement
         return new Text($item['value']);
     }
 
+    protected function createError(string $value): ValidHtml
+    {
+        return new HtmlElement(
+            'span',
+            Attributes::create(['class' => 'transmission-error']),
+            new Icon(Icons::ERROR),
+            new Text($value)
+        );
+    }
+
     protected function createIncident(): array
     {
         if (
@@ -246,8 +314,11 @@ class NotificationDetail extends BaseHtmlElement
 
     protected function assemble(): void
     {
+        $this->loadDeliveryDetails();
+
         $this->add([
             new HtmlElement('h2', content: Text::create($this->translate('Delivery Overview'))),
+            $this->createTransmissionError(),
             $this->createRecipient(),
             $this->createChannel(),
             $this->createTransmission(),
