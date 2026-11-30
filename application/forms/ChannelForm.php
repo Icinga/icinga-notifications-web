@@ -364,13 +364,15 @@ class ChannelForm extends CompatForm
      *
      * @param ChannelOptionConfig $elementConfig
      *
+     * @throws ConfigurationError
+     *
      * @return array<string, mixed>
      */
     protected function getElementOptions(array $elementConfig): array
     {
-        $options = [
-            'label' => $this->fromCurrentLocale($elementConfig['label'])
-        ];
+        if (! isset($elementConfig['label'])) {
+            throw new ConfigurationError('Missing label in configuration option ' . $elementConfig['name']);
+        }
 
         if ($elementConfig['type'] === 'bool') {
             $options['checkedValue'] = 'checked';
