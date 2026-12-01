@@ -4,7 +4,9 @@
 /* Layout */
 
 .schedule-detail-controls {
-  z-index: 5; // The content may clip, this ensures the separator and dropdown is always visible
+  &.controls {
+    z-index: 5; // Raise even further than by default to avoid clipping with other schedule elements
+  }
 
   strong {
     font-size: 1.333em;
