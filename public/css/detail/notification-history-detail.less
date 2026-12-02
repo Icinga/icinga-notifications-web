@@ -26,7 +26,7 @@
 
   // style
   .transmission-error i {
-    color: @state-critical;
+    color: @state-warning;
   }
 
   .message {
@@ -42,8 +42,9 @@
     .notification-icon-ball-state();
   }
 
-  .callout .transmission-error.collapsed::after {
-    display: none;
+  .callout.collapsible.collapsed {
+    // collapsible.js sets display: block as inline style, which would split callout icon and title across two lines
+    display: flex !important;
   }
 
   .recipient,

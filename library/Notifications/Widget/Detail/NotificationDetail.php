@@ -11,7 +11,6 @@ use Icinga\Application\Config;
 use Icinga\Module\Notifications\Common\Auth;
 use Icinga\Module\Notifications\Common\Icons;
 use Icinga\Module\Notifications\Common\Links;
-use Icinga\Module\Notifications\Common\NotificationTransmissionState;
 use Icinga\Module\Notifications\Common\Severity;
 use Icinga\Module\Notifications\Model\NotificationHistory;
 use Icinga\Module\Notifications\View\IncidentRenderer;
@@ -46,12 +45,6 @@ class NotificationDetail extends BaseHtmlElement
     ];
 
     protected $tag = 'div';
-
-    /** @var ?array The reason for a failed transmission */
-    protected ?array $failureReason = null;
-
-    /** @var array The decoded delivery details of the notification, without the failure reason */
-    protected array $deliveryDetails = [];
 
     public function __construct(NotificationHistory $notificationHistory)
     {
@@ -176,7 +169,8 @@ class NotificationDetail extends BaseHtmlElement
 
     protected function createDelivery(): array
     {
-        if (empty($this->deliveryDetails)) {
+        $delivery = $this->notificationHistory->delivery_result;
+        if ($delivery === null) {
             return [];
         }
 
@@ -191,7 +185,7 @@ class NotificationDetail extends BaseHtmlElement
             };
 
             return new HorizontalKeyValue($deliveryItem['label'], $value);
-        }, $this->deliveryDetails);
+        }, json_decode($delivery, true));
 
         return [
             new HtmlElement('h2', content: Text::create($this->translate('Delivery Details'))),
@@ -199,32 +193,22 @@ class NotificationDetail extends BaseHtmlElement
         ];
     }
 
-    protected function loadDeliveryDetails(): void
-    {
-        $delivery = $this->notificationHistory->delivery_result;
-        $details = $delivery !== null ? json_decode($delivery, true) : [];
-
-        if (
-            $this->notificationHistory->state === NotificationTransmissionState::FAILED
-            && ($details[0]['type'] ?? null) === 'error'
-        ) {
-            $this->failureReason = array_shift($details);
-        }
-
-        $this->deliveryDetails = $details;
-    }
-
     protected function createTransmissionError(): ?ValidHtml
     {
-        if ($this->failureReason === null) {
+        if ($this->notificationHistory->error === null) {
             return null;
         }
 
-        return new Callout(
+        $transmissionError = new Callout(
             CalloutType::Error,
-            $this->createTransmissionErrorContent($this->failureReason['value']),
-            $this->translate('Transmission Error')
+            $this->createTransmissionErrorContent($this->notificationHistory->error),
+            $this->translate('Transmission Failed')
         );
+        $transmissionError->getAttributes()
+            ->add('class', 'collapsible')
+            ->add('data-visible-height', 100);
+
+        return $transmissionError;
     }
 
     protected function createTransmissionErrorContent(string $error): ValidHtml
@@ -233,10 +217,7 @@ class NotificationDetail extends BaseHtmlElement
 
         $content = new HtmlElement(
             'div',
-            Attributes::create([
-                'class' => ['transmission-error', 'collapsible'],
-                'data-visible-height' => 100
-            ]),
+            null,
             $isHtml ? HtmlString::create(HtmlPurifier::process($error)) : Text::create($error)
         );
 
@@ -289,7 +270,7 @@ class NotificationDetail extends BaseHtmlElement
         return new HtmlElement(
             'span',
             Attributes::create(['class' => 'transmission-error']),
-            new Icon(Icons::ERROR),
+            new Icon(Icons::WARNING),
             new Text($value)
         );
     }
@@ -314,8 +295,6 @@ class NotificationDetail extends BaseHtmlElement
 
     protected function assemble(): void
     {
-        $this->loadDeliveryDetails();
-
         $this->add([
             new HtmlElement('h2', content: Text::create($this->translate('Delivery Overview'))),
             $this->createTransmissionError(),
