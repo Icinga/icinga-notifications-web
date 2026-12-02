@@ -217,8 +217,7 @@ class NotificationDetail extends BaseHtmlElement
 
         $content = new HtmlElement(
             'div',
-            null,
-            $isHtml ? HtmlString::create(HtmlPurifier::process($error)) : Text::create($error)
+            content: $isHtml ? HtmlString::create(HtmlPurifier::process($error)) : Text::create($error)
         );
 
         if (! $isHtml) {
