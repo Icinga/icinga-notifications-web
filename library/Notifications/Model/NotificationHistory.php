@@ -86,7 +86,8 @@ class NotificationHistory extends Model
             'event_message'     => t('Event Message'),
             'event_summary'     => t('Event Summary'),
             'state'             => t('State'),
-            'triggered_at'      => t('Triggered At')
+            'triggered_at'      => t('Triggered At'),
+            'error'             => t('Error')
         ];
     }
 
