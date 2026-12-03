@@ -1,0 +1,41 @@
+// SPDX-FileCopyrightText: 2023 Icinga GmbH <https://icinga.com>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+.incident-contact-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;        // lets the badge shrink inside the flex li
+
+  border-radius: .5em;
+  padding-right: .5em;
+  line-height: 2em;
+  color: inherit;
+  font-weight: bold;
+
+  .incident-contact-icon {
+    display: inline-flex;
+    padding: 2px;
+    flex-shrink: 0;    // icon never gets squeezed
+  }
+
+  .incident-contact-name {
+    max-width:100%;
+    .text-ellipsis();
+  }
+
+  a:hover {
+    color: var(--link-hover-color, @link-hover-color);
+    text-decoration: none;
+  }
+}
+
+.manager-notice {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  margin-left: -1em;
+  color: @gray;
+  align-self: center;
+}
