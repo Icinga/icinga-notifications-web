@@ -10,9 +10,9 @@ use Icinga\Application\Config;
 use Icinga\Module\Notifications\Common\Auth;
 use Icinga\Module\Notifications\Common\SourceHookLocator;
 use Icinga\Module\Notifications\Model\Incident;
-use Icinga\Module\Notifications\View\IncidentContactRenderer;
 use Icinga\Module\Notifications\View\IncidentHistoryRenderer;
 use Icinga\Module\Notifications\Widget\EventSourceBadge;
+use Icinga\Module\Notifications\Widget\IncidentContactBadge;
 use Icinga\Module\Notifications\Widget\ItemList\ObjectList;
 use ipl\Html\Attributes;
 use ipl\Html\BaseHtmlElement;
@@ -50,54 +50,33 @@ class IncidentDetail extends BaseHtmlElement
     /** @return ValidHtml[] */
     protected function createNotificationRecipients(): array
     {
-        $subscribers = [];
-        $recipients = [];
+        $subscribers = new HtmlElement('ul', Attributes::create(['class' => 'badge-list incident-contact-list']));
+
+        $recipients = new HtmlElement('ul', Attributes::create(['class' => 'badge-list incident-contact-list']));
 
         $query = $this->incident->incident_contact
             ->with(['contact', 'contactgroup', 'schedule'])
             ->orderBy('role', SORT_DESC);
 
         foreach ($query as $incident_contact) {
-            if (isset($incident_contact->contact->id)) {
-                $contact = $incident_contact->contact;
-            } elseif (isset($incident_contact->contactgroup->id)) {
-                $contact = $incident_contact->contactgroup;
-            } elseif (isset($incident_contact->schedule->id)) {
-                $contact = $incident_contact->schedule;
-            } else {
-                continue;
-            }
-
-            $contact->role = $incident_contact->role;
             if ($incident_contact->role === "subscriber" || $incident_contact->role === "manager") {
-                $subscribers[] = $contact;
+                $subscribers->addHtml(new HtmlElement('li', null, new IncidentContactBadge($incident_contact)));
             } else {
-                $recipients[] = $contact;
+                $recipients->addHtml(new HtmlElement('li', null, new IncidentContactBadge($incident_contact)));
             }
         }
+        if ($subscribers->isEmpty()) {
+            $subscribers = new EmptyState($this->translate('No subscribers.'));
+        }
 
-        $disableContactLink = ! $this->getAuth()->hasPermission('notifications/view/contacts')
-            || ! $this->getAuth()->hasPermission('notifications/config/contacts');
-        $disableScheduleLink = ! $this->getAuth()->hasPermission('notifications/config/schedules');
+        if ($recipients->isEmpty()) {
+            $recipients = new EmptyState($this->translate('No recipients.'));
+        }
 
-        $subscriberList = (new ObjectList($subscribers, (new IncidentContactRenderer())
-                ->disableContactLink($disableContactLink)
-                ->disableScheduleLink($disableScheduleLink)))
-                ->setItemLayoutClass(MinimalItemLayout::class)
-                ->setDetailActionsDisabled(true)
-                ->setEmptyStateMessage($this->translate('No subscribers.'))
-                ->addAttributes(Attributes::create(["class" => "incident-contact-list"]));
-        $recipientList = (new ObjectList($recipients, (new IncidentContactRenderer())
-                ->disableContactLink($disableContactLink)
-                ->disableScheduleLink($disableScheduleLink)))
-                ->setItemLayoutClass(MinimalItemLayout::class)
-                ->setDetailActionsDisabled(true)
-                ->setEmptyStateMessage($this->translate('No recipients.'))
-                ->addAttributes(Attributes::create(["class" => "incident-contact-list"]));
         return [
             Html::tag('h2', $this->translate('Notification Recipients')),
-            new HorizontalKeyValue($this->translate('Subscribers'), $subscriberList),
-            new HorizontalKeyValue($this->translate('Recipients'), $recipientList),
+            new HorizontalKeyValue($this->translate('Subscribers'), $subscribers),
+            new HorizontalKeyValue($this->translate('Recipients'), $recipients),
         ];
     }
 
