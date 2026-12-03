@@ -374,6 +374,10 @@ class ChannelForm extends CompatForm
             throw new ConfigurationError('Missing label in configuration option ' . $elementConfig['name']);
         }
 
+        $options = [
+            'label' => $this->fromCurrentLocale($elementConfig['label'])
+        ];
+
         if ($elementConfig['type'] === 'bool') {
             $options['checkedValue'] = 'checked';
             $options['uncheckedValue'] = 'unchecked';
