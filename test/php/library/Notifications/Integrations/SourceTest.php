@@ -41,6 +41,23 @@ class SourceTest extends TestCase
         $this->assertSame('My Source', $source->getName());
     }
 
+    public function testGetTypeOnNewSource(): void
+    {
+        $source = new Source(
+            fn() => null,
+            $this->createStub(SourceRepository::class),
+            'listener',
+            null,
+            null,
+            null,
+            null
+        );
+
+        $this->assertNull($source->getType());
+        $source->setType('kubernetes');
+        $this->assertSame('kubernetes', $source->getType());
+    }
+
     public function testSaveCallsInsertForNewSource(): void
     {
         $db = $this->createMock(SourceRepository::class);

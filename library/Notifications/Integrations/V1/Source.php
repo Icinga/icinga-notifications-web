@@ -121,6 +121,16 @@ final class Source
     }
 
     /**
+     * Get the type of the source
+     *
+     * @return ?string The current type, or null if no type has been set
+     */
+    public function getType(): ?string
+    {
+        return $this->type;
+    }
+
+    /**
      * Set the type of the source
      *
      * @param string $type
