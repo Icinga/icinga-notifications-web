@@ -34,6 +34,7 @@ use ipl\Sql\Select;
  * @property NotificationTransmissionState $state
  * @property DateTime $triggered_at
  * @property ?string $delivery_result
+ * @property ?string $error
  *
  * @property Query<Objects>|Objects $object
  * @property Query<Incident>|Incident $incident
@@ -69,6 +70,7 @@ class NotificationHistory extends Model
             'state',
             'triggered_at',
             'delivery_result',
+            'error'
         ];
     }
 

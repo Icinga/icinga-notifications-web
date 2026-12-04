@@ -25,6 +25,10 @@
   }
 
   // style
+  .transmission-error i {
+    color: @state-warning;
+  }
+
   .message {
     background-color: @gray-lighter;
     .rounded-corners();
@@ -36,6 +40,11 @@
 
   .transmission {
     .notification-icon-ball-state();
+  }
+
+  .callout.collapsible.collapsed {
+    // collapsible.js sets display: block as inline style, which would split callout icon and title across two lines
+    display: flex !important;
   }
 
   .recipient,
