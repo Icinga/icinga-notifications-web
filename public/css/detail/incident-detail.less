@@ -1,27 +1,41 @@
 // SPDX-FileCopyrightText: 2023 Icinga GmbH <https://icinga.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+.horizontal-key-value > .value {
+  min-width: 0;
+}
+
 .incident-detail {
-  ul.source-list {
+  ul.badge-list {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5em 1em;
 
     list-style-type: none;
     margin: 0;
     padding: 0;
 
-    > li:not(:last-of-type) {
-      margin-right: 1em;
+    > li {
+      min-width: 0;
+      max-width: 100%;
     }
   }
 
-  ul.incident-contact-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5em;
+  .badge-list.incident-contact-list {
+    > li:not(:last-child):not(:has(+ li.manager-notice))::after {
+      content: ",";
+      margin-left: -0.4em;
+    }
   }
 
   .list-item.incident-contact {
     align-items: center;
+    border-radius: 1em;
+
+    padding-right: .5em;
+    padding-left: .5em;
+    line-height: 2em;
 
     > .main {
       flex: none;
@@ -43,6 +57,10 @@
       i.icon {
         font-size: 1em;
       }
+    }
+
+    a:link {
+      pointer-events: none;
     }
 
     &:not(:last-child)::after {
