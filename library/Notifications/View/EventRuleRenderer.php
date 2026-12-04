@@ -7,6 +7,7 @@ namespace Icinga\Module\Notifications\View;
 
 use Exception;
 use Icinga\Module\Notifications\Common\Links;
+use Icinga\Module\Notifications\Common\SourceHookLocator;
 use Icinga\Module\Notifications\Model\Rule;
 use Icinga\Module\Notifications\Model\RuleEntry;
 use Icinga\Module\Notifications\Util\RuleSerializer;
@@ -46,6 +47,12 @@ class EventRuleRenderer implements ItemRenderer
             }
         }
 
+        $canNeverMatch = false;
+        if ($item->type === 'notification') {
+            $hook = SourceHookLocator::forType($item->source_type);
+            $canNeverMatch = $hook !== null && empty($hook->getEventTypes());
+        }
+
         if ($migrationRequired) {
             /** TODO: Drop this or re-factor this together with {@see EventRuleController::migrateAction()} */
             $title->addHtml(
@@ -62,6 +69,20 @@ class EventRuleRenderer implements ItemRenderer
                         'This rule is outdated. Click here to migrate it.'
                     )),
                     new Icon('triangle-exclamation')
+                )
+            );
+        } elseif ($canNeverMatch) {
+            $title->addHtml(
+                new Link(
+                    $item->name,
+                    Url::fromPath('notifications/event-rule/invalid', ['id' => $item->id]),
+                    ['class' => 'subject']
+                ),
+                new HtmlElement(
+                    'span',
+                    Attributes::create(['class' => 'impossible-match-alert']),
+                    new Icon('triangle-exclamation'),
+                    Text::create($this->translate('This rule can never match. Click here to delete it.'))
                 )
             );
         } else {
