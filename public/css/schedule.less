@@ -4,11 +4,8 @@
 /* Layout */
 
 .schedule-detail-controls {
-  .box-shadow(0, 0, 0, 1px, @gray-lighter);
-  z-index: 5; // The content may clip, this ensures the separator and dropdown is always visible
-
-  > * {
-    margin-bottom: .5em;
+  &.controls {
+    z-index: 5; // Raise even further than by default to avoid clipping with other schedule elements
   }
 
   strong {

@@ -9,17 +9,14 @@ use Icinga\Module\Notifications\Common\Database;
 use Icinga\Module\Notifications\Common\Links;
 use Icinga\Module\Notifications\Data\NotificationConfigProvider;
 use Icinga\Module\Notifications\Forms\ContactGroupForm;
-use Icinga\Module\Notifications\Model\Contact;
 use Icinga\Module\Notifications\Repository\ContactGroupRepository;
 use Icinga\Module\Notifications\View\ContactRenderer;
 use Icinga\Module\Notifications\Widget\Detail\ObjectHeader;
 use Icinga\Module\Notifications\Widget\ItemList\ObjectList;
 use Icinga\Web\Notification;
-use ipl\Html\Attributes;
 use ipl\Html\Contract\Form;
 use ipl\Html\Text;
 use ipl\Sql\Connection;
-use ipl\Stdlib\Filter;
 use ipl\Web\Compat\CompatController;
 use ipl\Web\Layout\MinimalItemLayout;
 use ipl\Web\Widget\ButtonLink;
@@ -40,8 +37,6 @@ class ContactGroupController extends CompatController
         if ($group === null) {
             $this->httpNotFound(t('Contact group not found'));
         }
-
-        $this->controls->addAttributes(Attributes::create(['class' => 'contactgroup-detail']));
 
         $this->addControl(new ObjectHeader($group));
         $this->addControl($this->createPaginationControl($group->contact));
