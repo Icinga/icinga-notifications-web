@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: 2023 Icinga GmbH <https://icinga.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+@icon-balls-box-shadow-color: @text-color-inverted;
+
 .controls {
   &.contactgroup-detail,
   &.incident-detail,
@@ -17,9 +19,8 @@
 }
 
 .source-icon {
-  .ball-solid(@gray-light);
-
-  color: @text-color;
+  .ball-solid(@source-icon-bg);
+  color: @source-icon-color;
   margin-right: 0.2em;
 
   i.icon {
@@ -31,12 +32,15 @@
   }
 }
 
+.source-icon.opened-by {
+  background: @source-icon-opened-by-bg;
+}
+
 .icon-ball {
   .ball();
   .ball-size-l();
   .ball-solid(@gray-light);
 
-  color: @text-color;
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -49,6 +53,13 @@
   i.icon.fa-paper-plane::before {
     margin-right: .2em;
   }
+}
+
+.icon-balls {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  align-self: flex-end;
 }
 
 .contact-ball {
@@ -88,11 +99,41 @@
   margin: 0 0 1em 1em;
 }
 
-.item-layout.rule footer {
+.item-layout.rule footer,
+.item-layout.incident footer {
   justify-content: end;
   align-items: baseline;
+  padding: 0;
 
   > :not(:last-child) {
     margin-right: 0.5em;
   }
+}
+
+@ball-overlap: 1em;
+
+.item-layout.incident footer .icon-balls {
+  .source-icon {
+    margin-left: -@ball-overlap;
+    box-shadow: 0 0 0 2px @icon-balls-box-shadow-color;
+    transition-property: margin-left, box-shadow;
+    transition-duration: 120ms;
+    transition-timing-function: cubic-bezier(.4, 0, .2, 1);
+
+    &:first-child { margin-left: 0; }
+    &:hover { z-index: 9; }
+  }
+
+  // first ball on top
+  .source-icon:nth-child(1) { z-index: 8; }
+  .source-icon:nth-child(2) { z-index: 7; }
+  .source-icon:nth-child(3) { z-index: 6; }
+  .source-icon:nth-child(4) { z-index: 5; }
+  .source-icon:nth-child(5) { z-index: 4; }
+  .source-icon:nth-child(6) { z-index: 3; }
+  .source-icon:nth-child(7) { z-index: 2; }
+  .source-icon:nth-child(8) { z-index: 1; }
+
+  &:hover .source-icon { margin-left: .25em; box-shadow: 0 0 0 2px transparent;}
+  &:hover .source-icon:first-child { margin-left: 0; }
 }
