@@ -199,16 +199,18 @@ class NotificationDetail extends BaseHtmlElement
             return null;
         }
 
-        $transmissionError = new Callout(
-            CalloutType::Error,
-            $this->createTransmissionErrorContent($this->notificationHistory->error),
-            $this->translate('Transmission Failed')
+        return new HtmlElement(
+            'div',
+            Attributes::create([
+                'class' => ['collapsible'],
+                'data-visible-height' => 100
+            ]),
+            new Callout(
+                CalloutType::Error,
+                $this->createTransmissionErrorContent($this->notificationHistory->error),
+                $this->translate('Transmission Failed')
+            )
         );
-        $transmissionError->getAttributes()
-            ->add('class', 'collapsible')
-            ->add('data-visible-height', 100);
-
-        return $transmissionError;
     }
 
     protected function createTransmissionErrorContent(string $error): ValidHtml
