@@ -11,8 +11,8 @@ use Icinga\Module\Notifications\Common\Auth;
 use Icinga\Module\Notifications\Common\SourceHookLocator;
 use Icinga\Module\Notifications\Model\Incident;
 use Icinga\Module\Notifications\View\IncidentHistoryRenderer;
-use Icinga\Module\Notifications\Widget\EventSourceBadge;
 use Icinga\Module\Notifications\Widget\IncidentContactBadge;
+use Icinga\Module\Notifications\Widget\EventSourceBadge;
 use Icinga\Module\Notifications\Widget\ItemList\ObjectList;
 use ipl\Html\Attributes;
 use ipl\Html\BaseHtmlElement;
@@ -172,22 +172,45 @@ class IncidentDetail extends BaseHtmlElement
     /** @return ValidHtml[] */
     protected function createSources(): array
     {
-        if (empty($this->incident->object->sources)) {
-            return [
-                Html::tag('h2', $this->translate('Event Source')),
-                new EmptyState($this->translate('No source information available'))
-            ];
-        }
-
-        $list = new HtmlElement('ul', Attributes::create(['class' => 'source-list']));
+        $list = new HtmlElement('ul', Attributes::create(['class' => 'badge-list']));
+        $openedByList = new HtmlElement('ul', Attributes::create(['class' => 'badge-list']));
         foreach ($this->incident->object->sources as $source) {
-            $list->addHtml(new HtmlElement('li', null, new EventSourceBadge($source)));
+            if ($source->id === $this->incident->source_id) {
+                $openedByList->addHtml(
+                    new HtmlElement(
+                        'li',
+                        content:(
+                            (new EventSourceBadge($source))
+                                ->addAttributes(
+                                    Attributes::create(['class' => 'opened-by'])
+                                )
+                        )
+                    )
+                );
+                $openedByList->addHtml((new HtmlElement(
+                    'li',
+                    Attributes::create(['class' => 'opened-by-timestamp']),
+                    new Text($this->incident->started_at->format('M d, G:i'))
+                )));
+            } else {
+                $list->addHtml(new HtmlElement('li', content:(new EventSourceBadge($source))));
+            }
         }
 
-        return [
+        if ($openedByList->isEmpty()) {
+            $openedByList = new EmptyState($this->translate('Source that opened this incident is no longer available'));
+        }
+
+        $sourceList = [
             Html::tag('h2', $this->translate('Event Sources')),
-            $list
+            new HorizontalKeyValue($this->translate('Opened by'), $openedByList),
         ];
+
+        if (! $list->isEmpty()) {
+            $sourceList[] = new HorizontalKeyValue($this->translate("Further sources"), $list);
+        }
+
+        return $sourceList;
     }
 
     /** @return ValidHtml[] */

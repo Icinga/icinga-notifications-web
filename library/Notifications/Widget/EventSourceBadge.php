@@ -9,6 +9,7 @@ use Icinga\Module\Notifications\Common\Auth;
 use Icinga\Module\Notifications\Common\SourceHookLocator;
 use Icinga\Module\Notifications\Model\Source;
 use ipl\Html\Attributes;
+use ipl\Html\TemplateString;
 use ipl\Html\BaseHtmlElement;
 use ipl\Html\HtmlElement;
 use ipl\Html\Text;
@@ -38,21 +39,33 @@ class EventSourceBadge extends BaseHtmlElement
 
     protected function assemble(): void
     {
+        $visual = (new Ball(Ball::SIZE_LARGE))
+            ->addAttributes(Attributes::create(['class' => 'source-icon']))
+            ->addHtml($this->source->getIcon());
+        $sourceName = new HtmlElement(
+            'span',
+            Attributes::create(['class' => 'source-name']),
+            content: Text::create($this->source->name),
+        );
+
+        $badgeContent = (new HtmlElement(tag: 'span'))
+            ->addHtml($visual)
+            ->addHtml($sourceName);
+
+        if ($this->getAuth()->hasPermission('config/modules')) {
+            $badgeContent = new Link(
+                [$visual, $sourceName],
+                Url::fromPath('notifications/source', ['id' => $this->source->id]),
+                ['data-base-target' => '_next']
+            );
+        }
+
         $this
             ->addAttributes(Attributes::create([
                 'title' => sprintf('%s (%s)', $this->source->name, SourceHookLocator::labelFor($this->source->type))
             ]))
             ->addHtml(
-                (new Ball(Ball::SIZE_LARGE))
-                    ->addAttributes(Attributes::create(['class' => 'source-icon']))
-                    ->addHtml($this->source->getIcon()),
-                $this->getAuth()->hasPermission('config/modules')
-                    ? new Link(
-                        $this->source->name,
-                        Url::fromPath('notifications/source', ['id' => $this->source->id]),
-                        ['data-base-target' => '_next']
-                    )
-                    : Text::create($this->source->name)
+                $badgeContent
             );
     }
 }
