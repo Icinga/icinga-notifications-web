@@ -13,29 +13,36 @@ use ipl\Html\Attributes;
 use ipl\Html\BaseHtmlElement;
 use ipl\Html\HtmlElement;
 use ipl\Html\Text;
-use ipl\Html\TemplateString;
 use ipl\I18n\Translation;
 use ipl\Web\Widget\Icon;
-use ipl\Web\Url;
 use ipl\Web\Widget\Link;
-use ipl\Html\Html;
 
 class IncidentContactBadge extends BaseHtmlElement
 {
     use Translation;
     use Auth;
 
-    protected IncidentContact $contact;
+    protected IncidentContact $incidentContact;
 
     protected $tag = 'span';
 
     protected $defaultAttributes = ['class' => 'incident-contact-badge'];
 
-    /** @var bool Whether the rendered item should not include a link to the contact or contact groups*/
+    /** @var bool Whether the rendered item should not include a link to the contact or contact groups */
     private bool $disableContactLink = false;
 
     /** @var bool Whether the rendered item should not include a link to the schedule */
     private bool $disableScheduleLink = false;
+
+    /**
+     * Create an incident contact item with source icon
+     *
+     * @param IncidentContact $incidentContact
+     */
+    public function __construct(IncidentContact $incidentContact)
+    {
+        $this->incidentContact = $incidentContact;
+    }
 
     /**
      * Set whether the rendered item should not include a link to the contact and contact groups
@@ -44,7 +51,7 @@ class IncidentContactBadge extends BaseHtmlElement
      *
      * @return $this
      */
-    public function disableContactLink(bool $disableLink): static
+    private function disableContactLink(bool $disableLink): static
     {
         $this->disableContactLink = $disableLink;
 
@@ -58,50 +65,40 @@ class IncidentContactBadge extends BaseHtmlElement
      *
      * @return $this
      */
-    public function disableScheduleLink(bool $disableLink): static
+    private function disableScheduleLink(bool $disableLink): static
     {
         $this->disableScheduleLink = $disableLink;
 
         return $this;
     }
 
-    /**
-     * Create an incident contact item with source icon
-     *
-     * @param IncidentContact $contact
-     */
-    public function __construct(IncidentContact $contact)
-    {
-        $this->contact = $contact;
-    }
-
     protected function assemble(): void
     {
-        $this->disableContactLink(! $this->getAuth()->hasPermission('notifications/view/contacts')
-            || ! $this->getAuth()->hasPermission('notifications/config/contacts'));
+        $this->disableContactLink(!$this->getAuth()->hasPermission('notifications/view/contacts')
+            || !$this->getAuth()->hasPermission('notifications/config/contacts'));
 
-        $this->disableScheduleLink(! $this->getAuth()->hasPermission('notifications/config/schedules'));
+        $this->disableScheduleLink(!$this->getAuth()->hasPermission('notifications/config/schedules'));
 
-        if (isset($this->contact->contact_id)) {
-            $icon = $this->contact->role === 'manager' ? new Icon(Icons::USER_MANAGER) : new Icon(Icons::USER);
-            $title = $this->contact->role === 'manager' ? $this->translate("Manager") : $this->translate("User");
+        if (isset($this->incidentContact->contact_id)) {
+            $icon = $this->incidentContact->role === 'manager' ? new Icon(Icons::USER_MANAGER) : new Icon(Icons::USER);
+            $title = $this->incidentContact->role === 'manager' ? $this->translate("Manager") : $this->translate("User");
 
-            $name = Text::create($this->contact->contact->full_name);
-            $link = Links::contact($this->contact->contact_id);
+            $name = Text::create($this->incidentContact->contact->full_name);
+            $link = Links::contact($this->incidentContact->contact_id);
             $disableLink = $this->disableContactLink;
-        } elseif (isset($this->contact->contactgroup_id)) {
+        } elseif (isset($this->incidentContact->contactgroup_id)) {
             $icon = new Icon(Icons::CONTACTGROUP);
             $title = $this->translate("Contact Group");
 
-            $name = Text::create($this->contact->contactgroup->name);
-            $link = Links::contactGroup($this->contact->contactgroup_id);
+            $name = Text::create($this->incidentContact->contactgroup->name);
+            $link = Links::contactGroup($this->incidentContact->contactgroup_id);
             $disableLink = $this->disableContactLink;
-        } elseif (isset($this->contact->schedule_id)) {
+        } elseif (isset($this->incidentContact->schedule_id)) {
             $icon = new Icon(Icons::SCHEDULE);
             $title = $this->translate("Schedule");
 
-            $name = Text::create($this->contact->schedule->name);
-            $link = Links::schedule($this->contact->schedule_id);
+            $name = Text::create($this->incidentContact->schedule->name);
+            $link = Links::schedule($this->incidentContact->schedule_id);
             $disableLink = $this->disableScheduleLink;
         }
 
@@ -116,34 +113,32 @@ class IncidentContactBadge extends BaseHtmlElement
             )
         ];
 
-        if (! $disableLink) {
+        if (!$disableLink) {
             $badgeContent = new Link(
                 $badgeElements,
                 $link
             );
         } else {
             $badgeContent = (new HtmlElement('span'))
-                ->addHtml($badgeElements);
+                ->addAttributes(Attributes::create(['class' => 'incident-contact-content']))
+                ->addHtml(...$badgeElements);
         }
+        $badgeContent->addAttributes(Attributes::create(['class' => 'incident-contact-content']));
 
         $this
             ->addAttributes(Attributes::create([
                 'title' => sprintf("[%s] %s", $title, $name)
             ]))
             ->addHtml(
-                 $badgeContent
+                $badgeContent
             );
 
-        if ($this->isManager()) {
+        if ($this->incidentContact->role === 'manager') {
             $this->addHtml(new HtmlElement(
                 'span',
                 Attributes::create(['class' => 'manager-notice']),
                 Text::create(' ' . $this->translate('manages this incident'))
             ));
         }
-    }
-
-    private function isManager(): ?string {
-        return $this->contact->role === 'manager';
     }
 }
