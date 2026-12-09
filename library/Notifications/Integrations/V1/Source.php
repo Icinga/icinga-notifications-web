@@ -15,6 +15,8 @@ use RuntimeException;
  * Utility class for integrations to manage their sources
  *
  * Changes are in memory until persisted by {@see self::save()}.
+ *
+ * @deprecated Use {@see \Icinga\Module\Notifications\Integrations\V2\Source} instead
  */
 final class Source
 {
