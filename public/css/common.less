@@ -120,7 +120,7 @@
       box-shadow: 0 0 0 2px @source-icons-box-shadow-color;
     }
     transition-property: margin-left, box-shadow;
-    transition-duration: 120ms;
+    transition-duration: 120ms, 0s;
     transition-timing-function: ease;
 
     &:first-child { margin-left: 0; }
@@ -138,6 +138,10 @@
   &:hover .source-icon { margin-left: .25em; box-shadow: 0 0 0 2px transparent; display: flex;}
   &:hover .source-icon:first-child { margin-left: 0;}
   &:hover .source-icon:nth-child(5) {background: @source-icon-bg}
+}
+
+.item-layout.incident.active footer .source-icons { // adjust shadow for the focused list element to maintain the clean look
+  .source-icon { box-shadow: 0 0 0 2px @tr-active-color, 0 0 0 2px @default-bg;} // link color is opaque and needs a layer of body background under it
 }
 
 @light-mode: {

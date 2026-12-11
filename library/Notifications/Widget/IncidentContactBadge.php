@@ -101,7 +101,6 @@ class IncidentContactBadge extends BaseHtmlElement
             $link = Links::schedule($this->incidentContact->schedule_id);
             $disableLink = $this->disableScheduleLink;
         }
-
         $icon->addAttributes(Attributes::create(['class' => 'incident-contact-icon']));
 
         $badgeElements = [
