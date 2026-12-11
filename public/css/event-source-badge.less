@@ -1,25 +1,53 @@
 // SPDX-FileCopyrightText: 2023 Icinga GmbH <https://icinga.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+@event-source-badge-bg: @body-bg-color;
+@opened-by-bg: @low-sat-blue;
+
 .event-source-badge {
   display: inline-flex;
-  background: @gray-lighter;
-  border-radius: 1em;
-  padding-right: .5em;
-  line-height: 2em;
-  color: @text-color;
+  align-items: center;
+  white-space: nowrap;
+  max-width: 100%;
 
-  .source-icon {
-    padding: 0
-  }
+  background: @event-source-badge-bg;
+  border-radius: 1em;
+  outline: solid 0.1em @source-icon-bg;
+  font-weight: bold;
+
+  padding-right: .5em;
 
   a {
-    color: inherit;
-    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
 
-    &:hover {
-      color: var(--link-hover-color, @link-hover-color);
+    &:hover, &:focus-visible {
+      color: @link-hover-color;
       text-decoration: none;
     }
   }
+
+  .source-icon {
+    flex-shrink: 0;    // icon never gets squeezed
+  }
+
+  .source-name {
+    min-width: 0;
+    .text-ellipsis();
+  }
+}
+
+.event-source-badge.opened-by {
+  background: @opened-by-bg;
+  outline-color: @opened-by-bg;
+
+  .source-icon {
+    background: @source-icon-opened-by-bg;
+  }
+}
+
+.opened-by-timestamp {
+  color: @gray;
+  align-self: center;
 }

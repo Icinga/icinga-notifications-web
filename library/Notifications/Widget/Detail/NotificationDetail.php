@@ -14,6 +14,7 @@ use Icinga\Module\Notifications\Common\Links;
 use Icinga\Module\Notifications\Common\Severity;
 use Icinga\Module\Notifications\Model\NotificationHistory;
 use Icinga\Module\Notifications\View\IncidentRenderer;
+use Icinga\Module\Notifications\Widget\IncidentContactBadge;
 use Icinga\Module\Notifications\Widget\ItemList\ObjectList;
 use ipl\Html\Attributes;
 use ipl\Html\BaseHtmlElement;
@@ -77,6 +78,7 @@ class NotificationDetail extends BaseHtmlElement
     {
         $contact = $this->notificationHistory->contact;
         $name = $contact->full_name ?? $this->translate('unknown');
+        $icon = new Icon(Icons::USER, ['title' => $this->translate('Notified contact')]);
 
         $recipient = new HtmlElement(
             'div',
@@ -84,10 +86,9 @@ class NotificationDetail extends BaseHtmlElement
             new HtmlElement(
                 'span',
                 Attributes::create(['class' => 'contact']),
-                new Icon(Icons::USER, ['title' => $this->translate('Notified contact')]),
                 isset($contact->id) && $this->getAuth()->hasPermission('notifications/config/contacts')
-                    ? new Link($name, Links::contact($contact->id), ['data-base-target' => '_next'])
-                    : Text::create($name)
+                    ? new Link([$icon, $name], Links::contact($contact->id), ['data-base-target' => '_next'])
+                    : $icon, Text::create($name)
             )
         );
 
