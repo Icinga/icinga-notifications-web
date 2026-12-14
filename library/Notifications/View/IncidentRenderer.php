@@ -66,31 +66,6 @@ class IncidentRenderer implements ItemRenderer
             $info->addHtml(new Icon(Icons::MUTE, ['title' => $item->mute_reason]));
         }
 
-        if (empty($item->object->sources)) {
-            $info->addHtml(new Icon('circle-question', [
-                'title' => $this->translate('No source information available')
-            ]));
-        } else {
-            foreach ($item->object->sources as $source) {
-                $info->addHtml(
-                    (new Ball(Ball::SIZE_BIG))
-                        ->addAttributes(
-                            Attributes::create(
-                                [
-                                    'class' => 'source-icon',
-                                    'title' => sprintf(
-                                        '%s (%s)',
-                                        $source->name,
-                                        SourceHookLocator::labelFor($source->type)
-                                    )
-                                ]
-                            )
-                        )
-                        ->addHtml($source->getIcon())
-                );
-            }
-        }
-
         if ($item->recovered_at !== null) {
             $info->addHtml(FormattedString::create(
                 $this->translate('closed %s', '(incident) ... <relative time>'),
@@ -103,6 +78,53 @@ class IncidentRenderer implements ItemRenderer
 
     public function assembleFooter($item, HtmlDocument $footer, string $layout): void
     {
+        $icons = Html::tag('span', ['class' => 'source-icons'], null);
+
+        if (empty($item->object->sources)) {
+            $icons->addHtml(new Icon('circle-question', [
+                'title' => $this->translate('No source information available')
+            ]));
+        } else {
+            foreach ($item->object->sources as $source) {
+                if ($item->source_id === $source->id) {
+                    $icons->prepend(
+                        (new Ball(Ball::SIZE_BIG))
+                            ->addAttributes(
+                                Attributes::create(
+                                    [
+                                        'class' => 'source-icon opened-by',
+                                        'title' => sprintf(
+                                            '%s (%s)',
+                                            $source->name,
+                                            SourceHookLocator::labelFor($source->type)
+                                        )
+                                    ]
+                                )
+                            )
+                            ->addHtml($source->getIcon())
+                    );
+                } else {
+                    $icons->addHtml(
+                        (new Ball(Ball::SIZE_BIG))
+                            ->addAttributes(
+                                Attributes::create(
+                                    [
+                                        'class' => 'source-icon',
+                                        'title' => sprintf(
+                                            '%s (%s)',
+                                            $source->name,
+                                            SourceHookLocator::labelFor($source->type)
+                                        )
+                                    ]
+                                )
+                            )
+                            ->addHtml($source->getIcon())
+                    );
+                }
+            }
+
+            $footer->addHtml($icons);
+        }
     }
 
     public function assemble($item, string $name, HtmlDocument $element, string $layout): bool

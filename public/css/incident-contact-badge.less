@@ -6,30 +6,28 @@
   align-items: center;
   white-space: nowrap;
   max-width: 100%;
+  min-width: 0;
 
-  padding-right: .5em;
   line-height: 2em;
-
-  .incident-contact-icon {
-    padding-right: 0.25em;
-    flex-shrink: 0;
-  }
 
   .incident-contact-name {
     min-width: 0;
     .text-ellipsis();
   }
 
-  a {
+  .incident-contact-content {
     display: inline-flex;
     align-items: center;
     min-width: 0;
 
     color: inherit;
+  }
+
+  a {
     font-weight: bold;
 
     &:hover {
-      color: var(--link-hover-color, @link-hover-color);
+      color: @link-hover-color;
       text-decoration: none;
     }
   }

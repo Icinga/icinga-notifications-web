@@ -1,6 +1,11 @@
 // SPDX-FileCopyrightText: 2023 Icinga GmbH <https://icinga.com>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+@source-icons-box-shadow-color: @text-color-inverted;
+@source-icon-opened-by-bg: #1f85ae;
+@source-icon-bg: #6c7cac;
+@source-icon-color: @text-color-inverted;
+
 .controls {
   &.contactgroup-detail,
   &.incident-detail,
@@ -17,9 +22,7 @@
 }
 
 .source-icon {
-  .ball-solid(@gray-light);
-
-  color: @text-color;
+  .ball-solid(@source-icon-bg);
   margin-right: 0.2em;
 
   i.icon {
@@ -31,17 +34,21 @@
   }
 }
 
+.source-icon.opened-by {
+  background: @source-icon-opened-by-bg;
+}
+
 .icon-ball {
   .ball();
   .ball-size-l();
   .ball-solid(@gray-light);
 
-  color: @text-color;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 
+  color: @text-color;
   i.icon::before {
     font-size: 0.6em;
   }
@@ -49,6 +56,13 @@
   i.icon.fa-paper-plane::before {
     margin-right: .2em;
   }
+}
+
+.source-icons {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2em;
+  align-self: flex-end;
 }
 
 .contact-ball {
@@ -88,11 +102,48 @@
   margin: 0 0 1em 1em;
 }
 
-.item-layout.rule footer {
+.item-layout.rule footer,
+.item-layout.incident footer {
   justify-content: end;
   align-items: baseline;
+  padding: 0;
 
   > :not(:last-child) {
     margin-right: 0.5em;
   }
 }
+
+.item-layout.incident footer .source-icons {
+  .source-icon {
+    margin-left: -1em; // how far balls overlap
+    &:not(:only-child) { // box-shadow is needed for the overlap effect, therefore not used if there is only one ball
+      box-shadow: 0 0 0 2px @source-icons-box-shadow-color;
+    }
+    transition-property: margin-left, box-shadow;
+    transition-duration: 120ms, 0s;
+    transition-timing-function: ease;
+
+    &:first-child { margin-left: 0; }
+    &:hover { z-index: 9; }
+  }
+
+  // first ball on top
+  .source-icon:nth-child(1) { z-index: 5; display: flex}
+  .source-icon:nth-child(2) { z-index: 4; display: flex}
+  .source-icon:nth-child(3) { z-index: 3; display: flex}
+  .source-icon:nth-child(4) { z-index: 2; display: flex}
+  .source-icon:nth-child(5) { z-index: 1; background: @gray-semilight} // if there is >=5 icons, the 5th becomes grey and the rest is not visible until hovered
+  .source-icon:nth-child(n+6) { z-index: 1; display: none}
+
+  &:hover .source-icon { margin-left: .25em; box-shadow: 0 0 0 2px transparent; display: flex;}
+  &:hover .source-icon:first-child { margin-left: 0;}
+  &:hover .source-icon:nth-child(5) {background: @source-icon-bg}
+}
+
+.item-layout.incident.active footer .source-icons { // adjust shadow for the focused list element to maintain the clean look
+  .source-icon { box-shadow: 0 0 0 2px @tr-active-color, 0 0 0 2px @default-bg;} // link color is opaque and needs a layer of body background under it
+}
+
+@light-mode: {
+  --source-icon-bg: #84b0c1;
+};
