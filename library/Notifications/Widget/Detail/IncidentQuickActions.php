@@ -170,12 +170,12 @@ class IncidentQuickActions extends Form
             };
         } catch (Exception $e) {
             Logger::error('Failed to request quick action "%s" for user "%s": %s', $pressedButton, $username, $e);
-            Notification::error(t('Failed to submit your request'));
+            Notification::error(t('Request could not be submitted. See Icinga Notifications logs for more details.'));
 
             return;
         }
 
-        Notification::success(t('Your request has been submitted'));
+        Notification::success(t('Request submitted, please be patient...'));
     }
 
     protected function getEventTypes(): array

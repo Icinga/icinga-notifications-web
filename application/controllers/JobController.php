@@ -31,21 +31,61 @@ class JobController extends ActionController
         $jobId = $this->params->getRequired('id');
         $tracker = JobTracker::instance();
         $state = $tracker->getState($jobId);
+        $action = $tracker->getAction($jobId);
 
         if ($state !== null && JobTracker::isFinished($state)) {
             $tracker->forget($jobId);
             Session::getSession()->write();
         }
 
-        $this->getResponse()->json()->setSuccessData([
-            'finished' => $state === null || JobTracker::isFinished($state),
-            'message'  => match ($state) {
-                JobQueue::STATE_ERROR => $this->translate('Your request could not be processed'),
-                JobTracker::STATE_TIMED_OUT => $this->translate(
-                    'Your request timed out, the notifications daemon might not be running'
-                ),
-                default => null
+        $messages = [
+            'subscribe' => [
+                'success' => $this->translate('You are now subscribed to this incident'),
+                'failure' => $this->translate('Could not subscribe you to this incident')
+            ],
+            'unsubscribe' => [
+                'success' => $this->translate('You have unsubscribed from this incident'),
+                'failure' => $this->translate('Could not unsubscribe you from this incident')
+            ],
+            'manage' => [
+                'success' => $this->translate('You are now managing this incident'),
+                'failure' => $this->translate('Could not assign you as the manager of this incident')
+            ],
+            'unmanage' => [
+                'success' => $this->translate('You are no longer managing this incident'),
+                'failure' => $this->translate('Could not remove you as the manager of this incident')
+            ],
+        ];
+
+        if ($state !== null) {
+            switch ($state) {
+                case JobQueue::STATE_ERROR:
+                    $message = $messages[$action]['failure'] . ': '
+                        . $this->translate('Check Icinga Notifications logs for details.');
+                    $err = true;
+                    break;
+                case JobTracker::STATE_TIMED_OUT:
+                    $message = $messages[$action]['failure'] . ': '
+                        . $this->translate('Make sure Icinga Notifications is running.');
+                    $err = true;
+                    break;
+                default:
+                    $message = $messages[$action]['success'];
+                    $err = false;
+                    break;
             }
+
+            $finished = Jobtracker::isFinished($state);
+        } else {
+            $message = null;
+            $finished = true;
+            $err = false;
+        }
+
+        $this->getResponse()->json()->setSuccessData([
+            'finished' => $finished,
+            'message' => $message,
+            'error' => $err
         ])->sendResponse();
     }
 }

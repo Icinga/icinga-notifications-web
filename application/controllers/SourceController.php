@@ -54,7 +54,7 @@ class SourceController extends CompatController
 
                 Database::get()->transaction(fn(Connection $db) => (new SourceRepository($db))->update($source));
                 Notification::success(sprintf(
-                    $this->translate('Updated source "%s" successfully'),
+                    $this->translate('Source "%s" updated'),
                     $source->name
                 ));
 
@@ -72,16 +72,15 @@ class SourceController extends CompatController
     public function deleteAction(): void
     {
         $sourceId = (int) $this->params->getRequired('id');
+        $source = (new SourceRepository(Database::get()))->find($sourceId);
+        if ($source === null) {
+            $this->httpNotFound($this->translate('Source not found'));
+        }
 
         (new DeleteSourceForm())
             ->setCsrfCounterMeasureId(Session::getSession()->getId())
             ->setAction(Url::fromRequest()->getAbsoluteUrl())
-            ->on(Form::ON_REQUEST, function ($_, DeleteSourceForm $form) use ($sourceId) {
-                $source = (new SourceRepository(Database::get()))->find($sourceId);
-                if ($source === null) {
-                    $this->httpNotFound($this->translate('Source not found'));
-                }
-
+            ->on(Form::ON_REQUEST, function ($_, DeleteSourceForm $form) use ($source) {
                 $this->setTitle(sprintf($this->translate('Delete Source: %s'), $source->name));
                 $form->setLocked($source->locked)
                     ->setLastOfItsType(
@@ -96,9 +95,9 @@ class SourceController extends CompatController
                     );
                 $this->addContent($form);
             })
-            ->on(Form::ON_SUBMIT, function () use ($sourceId): never {
-                Database::get()->transaction(fn(Connection $db) => (new SourceRepository($db))->delete($sourceId));
-                Notification::success($this->translate('Deleted source successfully'));
+            ->on(Form::ON_SUBMIT, function () use ($source): never {
+                Database::get()->transaction(fn(Connection $db) => (new SourceRepository($db))->delete($source->id));
+                Notification::success(sprintf($this->translate('Source "%s" deleted'), $source->name));
                 $this->switchToSingleColumnLayout();
             })
             ->on(Form::ON_ERROR, function ($_, DeleteSourceForm $form) {

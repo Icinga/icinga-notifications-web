@@ -73,7 +73,11 @@
                 }
 
                 if (data.message) {
-                    this.icinga.loader.createNotice('error', data.message);
+                    if (data.error === true) {
+                        this.icinga.loader.createNotice('error', data.message);
+                    } else {
+                        this.icinga.loader.createNotice('success', data.message);
+                    }
                 }
 
                 const $container = $(element.closest('.container'));
