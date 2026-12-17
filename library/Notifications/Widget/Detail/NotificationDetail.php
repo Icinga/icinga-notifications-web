@@ -97,7 +97,7 @@ class NotificationDetail extends BaseHtmlElement
 
         $membership = $this->createMembership();
         if ($membership !== null) {
-            $recipient->addHtml(FormattedString::create($this->translate('(Member of %s)'), $membership));
+            $recipient->addHtml(FormattedString::create(' ' . $this->translate('(Member of %s)'), $membership));
         }
 
         return new HorizontalKeyValue(

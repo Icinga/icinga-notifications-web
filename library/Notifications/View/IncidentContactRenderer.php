@@ -101,7 +101,11 @@ class IncidentContactRenderer implements ItemRenderer
         }
 
         if ($item->role === 'manager') {
-            $title->addHtml(new Text(' ' . $this->translate('manages this incident')));
+            $title->addHtml(new HtmlElement(
+                'span',
+                Attributes::create(['class' => 'manager']),
+                Text::create(' ' . $this->translate('manages this incident'))
+            ));
         }
     }
 
