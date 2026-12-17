@@ -365,20 +365,19 @@ An integration can create, update and delete the source in Icinga Notifications 
 copy credentials between the two. Icinga DB Web, for example, creates the source for its Icinga DB instance when the
 user enables notifications in its configuration.
 
-The class `Icinga\Module\Notifications\Integrations\V1\Source` is the interface to that. It is a handle to the source
+The class `Icinga\Module\Notifications\Integrations\V2\Source` is the interface to that. It is a handle to the source
 with a given **listener username** or **certificate subject**. Changes are in memory until you call `save()`.
 
 ```php
-use Icinga\Module\Notifications\Integrations\V1\Source;
+use Icinga\Module\Notifications\Integrations\V2\Source;
 
-$source = Source::get('icingadb');   // the source with the listener username "icingadb", or a new one
+$source = Source::get('icingadb', $password);   // the source with the listener username "icingadb", or a new one
 
 if ($source->getName() === null) {   // the source does not exist yet
     $source->setName('Icinga DB');
 }
 
 $source->setType('icinga2')
-    ->setPassword($password)         // omit for sources that connect via a Unix socket
     ->save();
 ```
 
@@ -386,7 +385,7 @@ This is an example for sources with certificate subject authentication. Note the
 possible to set both and will result in an error.
 
 ```php
-use Icinga\Module\Notifications\Integrations\V1\Source;
+use Icinga\Module\Notifications\Integrations\V2\Source;
 
 $source = Source::getByCertificateSubject($yourClientCertSubject);   // the source with the given certificate subject, or a new one
 
@@ -399,16 +398,16 @@ $source->setType('icinga2') // no password or username can be set
 ```
 ### Methods
 
-| Method                                                              | Description                                                                              |
-|---------------------------------------------------------------------|------------------------------------------------------------------------------------------|
-| `Source::get(string $username): self`                               | Load the source with the given listener username. If there is none, prepare a new one    |
-| `Source::getByCertificateSubject(string $certificateSubject): self` | Load the source with the given certificate subject. If there is none, prepare a new one  |
-| `getName(): ?string`                                                | The name of the source, `null` if the source does not exist yet and no name was set      |
-| `setName(string $name): self`                                       | Set the name, shown to users                                                             |
-| `setType(string $type): self`                                       | Set the type. Rules are bound to it, and it selects the hook, see below                  |
-| `setPassword(string $password): self`                               | Set the password for the listener, the daemon verifies it with HTTP Basic Authentication |
-| `save(): void`                                                      | Create or update the source and lock it                                                  |
-| `delete(): void`                                                    | Delete the source. Does nothing for a source that does not exist                         |
+| Method                                                              | Description                                                                                        |
+|---------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
+| `Source::get(string $username, ?string $password): self`            | Load the source with the given listener username and password. If there is none, prepare a new one |
+| `Source::getByCertificateSubject(string $certificateSubject): self` | Load the source with the given certificate subject. If there is none, prepare a new one            |
+| `getName(): ?string`                                                | The name of the source, `null` if the source does not exist yet and no name was set                |
+| `setName(string $name): self`                                       | Set the name, shown to users                                                                       |
+| `setType(string $type): self`                                       | Set the type. Rules are bound to it, and it selects the hook, see below                            |
+| `setPassword(string $password): self`                               | Set the password for the listener, the daemon verifies it with HTTP Basic Authentication           |
+| `save(): void`                                                      | Create or update the source and lock it                                                            |
+| `delete(): void`                                                    | Delete the source. Does nothing for a source that does not exist                                   |
 
 The constructor of the class is not meant to be called by integrations, use `Source::get()` or `Source::getByCertificateSubject`.
 
@@ -416,8 +415,12 @@ The constructor of the class is not meant to be called by integrations, use `Sou
 is the login of the source if it uses HTTP Basic Authentication, and the **operating system user** of the source's
 process if it connects through the daemon's Unix socket. The daemon allows a process on the socket to submit events
 for sources whose listener username equals the process' OS username, no password is involved. So a source that is
-managed for the socket needs no password: call `setPassword()` only if the source connects via TCP. For a new source
+managed for the socket needs no password: pass `null` only if the source does not connect via TCP. For a new source
 without one, no password is stored. Usernames are unique, there is at most one source per listener username.
+
+An existing source is only returned if the given password matches the one stored for it, otherwise `get()` throws a
+`RuntimeException`. Without a password, `get()` always prepares a new source. For a new source, the given password
+is stored by `save()`, so there is no need to call `setPassword()`.
 
 `getByCertificateSubject()` identifies the source by its **certificate subject** instead of username or password. 
 Sources can share a certificate as long as the subject stays the same, which is important to keep in mind if your CA 
@@ -452,6 +455,7 @@ other data atomically with the source, you cannot combine them in one transactio
 `save()` last, as Icinga DB Web does after it stored its own configuration. A failure throws, there is no return value
 to check:
 
+* `get()` throws `RuntimeException` if the password does not match the one of the existing source.
 * `save()` throws `RuntimeException` if the name or type is missing. A new source needs both.
 * `save()` and `delete()` throw `InvalidArgumentException` if the source has been deleted by somebody else after
   `Source::get()` loaded it.

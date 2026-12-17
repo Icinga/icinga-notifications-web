@@ -22,7 +22,7 @@ your users by providing one. The parts are independent of each other.
 |---------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | Provide a source hook (`Hook\V2\SourceHook`)                        | Column and value suggestions and validation in the event rule filter editor, the label and icon of the source, event types for notification rules and a link to the object in incident details | [Sources](31-Integrating-Sources.md#source-hook)                                          |
 | Provide a filter migration hook (`Hook\V2\V1FilterMigrationHook`)   | A way to convert event rule filters created before v1.0 instead of having to recreate them                                                                                                     | [Upgrading](33-Upgrading-Integrations.md#4-provide-a-filter-migration-hook)                |
-| Manage the source (`Integrations\V1\Source`)                        | A source that is created and kept up to date by your module, e.g. by a single toggle in its configuration                                                                                      | [Sources](31-Integrating-Sources.md#managing-the-source)                                  |
+| Manage the source (`Integrations\V2\Source`)                        | A source that is created and kept up to date by your module, e.g. by a single toggle in its configuration                                                                                      | [Sources](31-Integrating-Sources.md#managing-the-source)                                  |
 | Show and manage incidents (`Integrations\V1\Incidents`, `Incident`) | Subscribing, unsubscribing, managing and listing recipients in your own object views                                                                                                           | [Incidents](32-Integrating-Incidents.md)                                                  |
 | Submit events (a process, not part of the module)                   | Incidents and notifications for your objects                                                                                                                                                   | [HTTP API of the daemon][daemon-api], [Consistency](#consistency-between-hooks-and-events) |
 
@@ -58,6 +58,7 @@ This has two consequences you need to keep in mind:
 
     * `Icinga\Module\Notifications\Hook\V2\*`
     * `Icinga\Module\Notifications\Integrations\V1\*`
+    * `Icinga\Module\Notifications\Integrations\V2\*`
     * `Icinga\Module\Notifications\Integrations\Exception\IncidentNotFoundException`
 
     Everything else is internal and may change or disappear in any release, even though it is technically reachable
@@ -78,9 +79,9 @@ Icinga Notifications Web has its own database resource, configured by the admini
 `Configuration → Modules → notifications → Database`. The integration classes use it implicitly. You neither configure
 nor pass a connection.
 
-If the module is enabled but no database has been configured, the first call into an `Integrations\V1\*` class
-throws an `Icinga\Exception\ConfigurationError`. If the database is not reachable, you get the usual database
-exceptions. Handle these where your view should degrade gracefully, e.g. by hiding the notification parts.
+If the module is enabled but no database has been configured, the first call into an `Integrations\V1\*` or
+`Integrations\V2\*` class throws an `Icinga\Exception\ConfigurationError`. If the database is not reachable, you get
+the usual database exceptions. Handle these where your view should degrade gracefully, e.g. by hiding the notification parts.
 
 ### Permissions
 
