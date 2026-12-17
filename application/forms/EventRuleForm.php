@@ -176,11 +176,6 @@ class EventRuleForm extends CompatForm
             $warnMessage = $this->translate(
                 'Notification rules are not supported for this source type, as it provides no event types.'
             );
-            if ($isNotificationRule) {
-                $warnMessage .= " " . $this->translate(
-                    'This rule should be deleted, because it will never match.'
-                );
-            }
         }
 
         if ($ruleId !== null) {
@@ -199,10 +194,10 @@ class EventRuleForm extends CompatForm
                 ->replaceDecorator('Description', DescriptionDecorator::class, ['class' => 'description']);
         }
 
-        if (! $hasEventTypes && ($isNotificationRule || $ruleId === null)) {
+        if (! $hasEventTypes && $ruleId === null) {
             $this->addHtml(new DisplayFormElement(
                 new Callout(
-                    $isNotificationRule ? CalloutType::Warning : CalloutType::Info,
+                    CalloutType::Info,
                     Html::tag('span', [$warnMessage])
                 )
             ));

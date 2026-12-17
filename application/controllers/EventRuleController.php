@@ -12,6 +12,7 @@ use Icinga\Module\Notifications\Common\Auth;
 use Icinga\Module\Notifications\Common\Database;
 use Icinga\Module\Notifications\Common\Links;
 use Icinga\Module\Notifications\Common\SourceHookLocator;
+use Icinga\Module\Notifications\Forms\DeleteEventRuleForm;
 use Icinga\Module\Notifications\Forms\EventRuleForm;
 use Icinga\Module\Notifications\Forms\RuleFilterForm;
 use Icinga\Module\Notifications\Hook\V2\V1FilterMigrationHook;
@@ -214,6 +215,41 @@ class EventRuleController extends CompatController
                     $this->addPart($form, $this->content->getAttribute('id')->getValue());
                 }
             })->handleRequest($this->getServerRequest());
+    }
+
+    public function invalidAction(): void
+    {
+        $rule = (new RuleRepository(Database::get()))
+            ->find((int) $this->params->getRequired('id'));
+        if ($rule === null) {
+            $this->httpNotFound($this->translate('Rule not found'));
+        }
+
+        $hook = SourceHookLocator::forType($rule->source_type);
+        if ($rule->type !== 'notification' || $hook === null || ! empty($hook->getEventTypes())) {
+            $this->httpBadRequest('Deletion is not required for this rule');
+        }
+
+        $this->getTabs()->disableLegacyExtensions();
+        $this->addTitleTab(sprintf($this->translate('Event rule: %s'), $rule->name));
+
+        $form = (new DeleteEventRuleForm())
+            ->setCsrfCounterMeasureId(Session::getSession()->getId())
+            ->setAction(Url::fromRequest()->getAbsoluteUrl())
+            ->on(Form::ON_SUBMIT, function () use ($rule): never {
+                Database::get()->transaction(
+                    fn(Connection $db) => (new RuleRepository($db))->delete($rule->id)
+                );
+
+                Notification::success(sprintf(
+                    $this->translate('Deleted event rule "%s" successfully'),
+                    $rule->name
+                ));
+
+                $this->switchToSingleColumnLayout();
+            })->handleRequest($this->getServerRequest());
+
+        $this->addContent($form);
     }
 
     /**
